@@ -1,0 +1,1248 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MONO — My Daily Planner</title>
+
+  <!-- フォント -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=GFS+Didot&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #e9e9e7;
+      --white: #ffffff;
+      --black: #202020;
+      --charcoal: #303030;
+      --gray: #858585;
+      --silver: #c9c9c7;
+      --pale: #f5f5f3;
+      --line: #e4e4e2;
+      --serif: "GFS Didot", "Times New Roman", serif;
+      --sans: "DM Sans", "Noto Sans JP", sans-serif;
+      --mono: "DM Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 35px 20px 50px;
+      color: var(--black);
+      font-family: var(--sans);
+      background:
+        radial-gradient(ellipse at 10% 5%, #ffffff 0%, transparent 35%),
+        radial-gradient(ellipse at 95% 40%, #d7d7d5 0%, transparent 32%),
+        var(--bg);
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    /* -------------------------
+       ヘッダー
+    ------------------------- */
+
+    .top-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 13px;
+      border-bottom: 1px solid #bdbdbb;
+      color: #777;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 2px;
+    }
+
+    .hero {
+      position: relative;
+      padding: 38px 0 35px;
+      overflow: hidden;
+    }
+
+    .hero-small {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 4px;
+      color: var(--gray);
+      margin-bottom: 5px;
+    }
+
+    .hero-title {
+      font-family: var(--serif);
+      font-size: clamp(65px, 11vw, 115px);
+      font-weight: 400;
+      letter-spacing: -5px;
+      line-height: 0.95;
+      margin: 0;
+    }
+
+    .hero-title span {
+      font-style: italic;
+      color: #929290;
+    }
+
+    .hero-description {
+      font-size: 12px;
+      color: #777;
+      letter-spacing: 1.5px;
+      margin-top: 15px;
+    }
+
+    .hero-stamp {
+      position: absolute;
+      right: 8%;
+      top: 35px;
+      width: 105px;
+      height: 105px;
+      border: 1px solid #b9b9b7;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-family: var(--serif);
+      font-size: 16px;
+      line-height: 1.4;
+      color: #777;
+      transform: rotate(12deg);
+    }
+
+    .hero-stamp::after {
+      content: "✳";
+      position: absolute;
+      font-family: sans-serif;
+      font-size: 14px;
+      top: -9px;
+      right: 10px;
+      background: var(--bg);
+      padding: 2px 5px;
+    }
+
+    .date-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 20px;
+      margin-bottom: 24px;
+      color: white;
+      background: var(--charcoal);
+      border-radius: 5px;
+      box-shadow: 0 8px 18px #00000014;
+    }
+
+    .date-banner-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: #c3c3c3;
+    }
+
+    .date-banner-value {
+      font-family: var(--serif);
+      font-size: 21px;
+      letter-spacing: 1px;
+    }
+
+    /* -------------------------
+       メインレイアウト
+    ------------------------- */
+
+    .main-layout {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 23px;
+      align-items: start;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid #ffffff;
+      border-radius: 13px;
+      padding: 25px;
+      box-shadow:
+        0 10px 30px #00000008,
+        inset 0 1px 0 #ffffff;
+      min-width: 0;
+    }
+
+    .panel-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+
+    .panel-kicker {
+      font-family: var(--mono);
+      font-size: 9px;
+      color: #999;
+      letter-spacing: 3px;
+      margin-bottom: 5px;
+    }
+
+    .panel-title {
+      font-family: var(--serif);
+      font-size: 30px;
+      font-weight: 400;
+      margin: 0;
+      letter-spacing: 0.5px;
+    }
+
+    .panel-number {
+      font-family: var(--serif);
+      font-size: 35px;
+      color: #d0d0ce;
+      line-height: 1;
+    }
+
+    /* -------------------------
+       カレンダー
+    ------------------------- */
+
+    .calendar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--pale);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 13px 15px;
+      margin-bottom: 15px;
+    }
+
+    .month-label {
+      font-family: var(--serif);
+      font-size: 25px;
+    }
+
+    .month-buttons {
+      display: flex;
+      gap: 7px;
+    }
+
+    .month-buttons button {
+      width: 33px;
+      height: 33px;
+      border: 1px solid #d4d4d2;
+      background: white;
+      border-radius: 50%;
+      color: var(--black);
+      font-size: 19px;
+      transition: 0.2s;
+    }
+
+    .month-buttons button:hover {
+      background: var(--black);
+      color: white;
+    }
+
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .weekday {
+      text-align: center;
+      padding: 9px 0;
+      font-family: var(--mono);
+      font-size: 9px;
+      color: #999;
+      letter-spacing: 1px;
+    }
+
+    .day {
+      min-height: 59px;
+      border-radius: 7px;
+      background: #f8f8f7;
+      border: 1px solid #eeeeec;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--sans);
+      font-size: 13px;
+      color: #444;
+      transition: 0.2s;
+    }
+
+    .day:hover {
+      border-color: #555;
+      transform: translateY(-2px);
+    }
+
+    .day.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+
+    .day.today {
+      border: 1px solid #333;
+      box-shadow: inset 0 0 0 1px #333;
+      font-weight: 700;
+    }
+
+    .day.selected {
+      background: var(--charcoal);
+      color: white;
+      border-color: var(--charcoal);
+      box-shadow: 0 4px 9px #00000025;
+    }
+
+    .day.selected.today {
+      outline: 2px solid #aaa;
+      outline-offset: 2px;
+    }
+
+    .day-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #999;
+    }
+
+    .day.selected .day-dot {
+      background: white;
+    }
+
+    .calendar-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 17px;
+      padding-top: 13px;
+      border-top: 1px solid var(--line);
+      color: #999;
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 1px;
+    }
+
+    .calendar-caption strong {
+      color: #555;
+      font-weight: 500;
+    }
+
+    /* -------------------------
+       ToDo入力欄
+    ------------------------- */
+
+    .selected-date {
+      color: #888;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 1px;
+      margin-top: -13px;
+      margin-bottom: 19px;
+    }
+
+    .input-area {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .input-area input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid #dededc;
+      background: #f8f8f7;
+      border-radius: 5px;
+      padding: 13px 14px;
+      font-size: 12px;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    .input-area input:focus {
+      background: white;
+      border-color: #555;
+      box-shadow: 0 0 0 3px #00000008;
+    }
+
+    .add-button {
+      background: var(--charcoal);
+      color: white;
+      border: none;
+      border-radius: 5px;
+      padding: 0 19px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 1px;
+      transition: 0.2s;
+    }
+
+    .add-button:hover {
+      background: #555;
+      transform: translateY(-1px);
+    }
+
+    .settings-area {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      padding: 13px;
+      background: #f5f5f4;
+      border: 1px solid #e7e7e5;
+      border-radius: 6px;
+      margin-bottom: 19px;
+      font-size: 11px;
+      color: #555;
+    }
+
+    .settings-area label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    input[type="checkbox"] {
+      accent-color: #333;
+      cursor: pointer;
+    }
+
+    input[type="date"], select {
+      border: 1px solid #dcdcd9;
+      border-radius: 4px;
+      padding: 6px;
+      background: white;
+      font-size: 10px;
+      color: #444;
+      max-width: 145px;
+    }
+
+    /* -------------------------
+       ToDo一覧
+    ------------------------- */
+
+    .todo-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 12px;
+      margin-bottom: 13px;
+    }
+
+    .todo-summary-label {
+      font-family: var(--mono);
+      font-size: 9px;
+      color: #999;
+      letter-spacing: 1.5px;
+    }
+
+    .todo-summary-count {
+      font-family: var(--serif);
+      font-size: 19px;
+      color: #444;
+    }
+
+    .todo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .todo-item {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 15px 13px;
+      background: white;
+      border: 1px solid #e7e7e5;
+      border-radius: 7px;
+      box-shadow: 0 3px 10px #00000005;
+      transition: 0.2s;
+    }
+
+    .todo-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px #0000000c;
+    }
+
+    .todo-item.important {
+      background: linear-gradient(110deg, #f1f1ef, #ffffff);
+      border-left: 3px solid #333;
+    }
+
+    .todo-item.completed {
+      opacity: 0.5;
+    }
+
+    .todo-check {
+      margin-top: 4px;
+    }
+
+    .todo-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .todo-text {
+      font-size: 13px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+      color: #333;
+      font-weight: 500;
+    }
+
+    .completed .todo-text {
+      text-decoration: line-through;
+      color: #999;
+    }
+
+    .todo-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 7px;
+      font-family: var(--mono);
+      font-size: 9px;
+      color: #999;
+    }
+
+    .important-label {
+      color: #333;
+      font-weight: 500;
+      letter-spacing: 1px;
+    }
+
+    .countdown {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 9px;
+      padding: 6px 10px;
+      background: #eeeeec;
+      border-radius: 3px;
+      color: #333;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+    }
+
+    .countdown.today {
+      background: #303030;
+      color: white;
+    }
+
+    .countdown.overdue {
+      background: #e4e4e2;
+      color: #555;
+      border: 1px solid #bcbcb9;
+    }
+
+    .countdown.no-deadline {
+      background: #f5f5f4;
+      color: #999;
+    }
+
+    .delete-button {
+      flex-shrink: 0;
+      border: 1px solid #dededc;
+      border-radius: 4px;
+      background: white;
+      color: #777;
+      padding: 7px 9px;
+      font-size: 10px;
+      transition: 0.2s;
+    }
+
+    .delete-button:hover {
+      background: #333;
+      color: white;
+      border-color: #333;
+    }
+
+    .empty-message {
+      text-align: center;
+      padding: 40px 10px;
+      border: 1px dashed #d2d2d0;
+      border-radius: 7px;
+      color: #999;
+      font-family: var(--serif);
+      font-size: 17px;
+      font-style: italic;
+    }
+
+    /* -------------------------
+       フッター
+    ------------------------- */
+
+    .bottom-decoration {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 28px;
+      padding-top: 15px;
+      border-top: 1px solid #c8c8c6;
+      color: #888;
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 2px;
+    }
+
+    .bottom-decoration .symbol {
+      font-size: 17px;
+      color: #555;
+    }
+
+    /* -------------------------
+       スマホ対応
+    ------------------------- */
+
+    @media (max-width: 760px) {
+      body {
+        padding: 20px 12px 35px;
+      }
+
+      .hero {
+        padding: 30px 0;
+      }
+
+      .hero-title {
+        font-size: 75px;
+      }
+
+      .hero-stamp {
+        width: 75px;
+        height: 75px;
+        font-size: 12px;
+        right: 2%;
+        top: 30px;
+      }
+
+      .main-layout {
+        grid-template-columns: 1fr;
+        gap: 17px;
+      }
+
+      .panel {
+        padding: 19px;
+      }
+
+      .day {
+        min-height: 48px;
+      }
+
+      .date-banner {
+        padding: 12px 14px;
+      }
+
+      .date-banner-value {
+        font-size: 17px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .hero-title {
+        font-size: 62px;
+      }
+
+      .hero-stamp {
+        width: 65px;
+        height: 65px;
+        font-size: 10px;
+      }
+
+      .settings-area {
+        gap: 8px;
+      }
+
+      .day {
+        min-height: 42px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <div class="top-line">
+      <span>SEOUL / DAILY ARCHIVE</span>
+      <span>VOL. 001 — 2026</span>
+    </div>
+
+    <header class="hero">
+      <div class="hero-small">A LITTLE SPACE FOR YOUR DAYS</div>
+      <h1 class="hero-title">MONO<span>.</span></h1>
+      <div class="hero-description">
+        Make time for what matters.
+      </div>
+
+      <div class="hero-stamp">
+        YOUR<br>OWN<br>PACE
+      </div>
+    </header>
+
+    <div class="date-banner">
+      <div>
+        <div class="date-banner-label">TODAY'S DATE</div>
+        <div class="date-banner-value" id="todayBanner"></div>
+      </div>
+      <div class="date-banner-label">PLAN · CREATE · ENJOY</div>
+    </div>
+
+    <main class="main-layout">
+
+      <!-- カレンダー -->
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <div class="panel-kicker">01 / YOUR SCHEDULE</div>
+            <h2 class="panel-title">Calendar</h2>
+          </div>
+          <div class="panel-number">01</div>
+        </div>
+
+        <div class="calendar-top">
+          <div class="month-label" id="monthLabel"></div>
+          <div class="month-buttons">
+            <button id="prevMonth" aria-label="前の月">‹</button>
+            <button id="nextMonth" aria-label="次の月">›</button>
+          </div>
+        </div>
+
+        <div class="calendar" id="calendar"></div>
+
+        <div class="calendar-caption">
+          <span>● SCHEDULED DAY</span>
+          <strong>SELECT A DATE ↗</strong>
+        </div>
+      </section>
+
+      <!-- ToDo一覧 -->
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <div class="panel-kicker">02 / YOUR LITTLE TASKS</div>
+            <h2 class="panel-title">To do list</h2>
+          </div>
+          <div class="panel-number">02</div>
+        </div>
+
+        <div class="selected-date" id="selectedDate"></div>
+
+        <div class="input-area">
+          <input
+            type="text"
+            id="todoInput"
+            placeholder="今日やることを入力..."
+            maxlength="100"
+          >
+          <button class="add-button" id="addButton">+ ADD</button>
+        </div>
+
+        <div class="settings-area">
+          <label>
+            <input type="checkbox" id="importantInput">
+            ★ IMPORTANT
+          </label>
+
+          <label>
+            期限
+            <input type="date" id="deadlineInput">
+          </label>
+
+          <label>
+            ICON
+            <select id="emojiInput">
+              <option value="">なし</option>
+              <option value="📚">📚</option>
+              <option value="✏️">✏️</option>
+              <option value="📝">📝</option>
+              <option value="🎓">🎓</option>
+              <option value="🎅">🎅</option>
+              <option value="🎂">🎂</option>
+              <option value="🎉">🎉</option>
+              <option value="❤️">❤️</option>
+              <option value="⚽">⚽</option>
+              <option value="🏃">🏃</option>
+              <option value="🍳">🍳</option>
+              <option value="🏠">🏠</option>
+              <option value="💻">💻</option>
+              <option value="🌸">🌸</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="todo-summary">
+          <span class="todo-summary-label">YOUR PROGRESS</span>
+          <span class="todo-summary-count" id="remainingCount">0 / 0</span>
+        </div>
+
+        <div class="todo-list" id="todoList"></div>
+      </section>
+
+    </main>
+
+    <footer class="bottom-decoration">
+      <span>MONO — DAILY PLANNER</span>
+      <span class="symbol">✳</span>
+      <span>TAKE IT EASY.</span>
+    </footer>
+
+  </div>
+
+  <script>
+    // ------------------------------
+    // 基本設定
+    // ------------------------------
+
+    const calendarElement = document.getElementById("calendar");
+    const monthLabel = document.getElementById("monthLabel");
+    const selectedDateLabel = document.getElementById("selectedDate");
+
+    const todoInput = document.getElementById("todoInput");
+    const deadlineInput = document.getElementById("deadlineInput");
+    const importantInput = document.getElementById("importantInput");
+    const emojiInput = document.getElementById("emojiInput");
+    const todoList = document.getElementById("todoList");
+
+    const remainingCount = document.getElementById("remainingCount");
+
+    const today = new Date();
+
+    let currentYear = today.getFullYear();
+    let currentMonth = today.getMonth();
+    let selectedDate = formatDate(today);
+
+    document.getElementById("todayBanner").textContent =
+      `${today.getFullYear()} / ${String(today.getMonth() + 1).padStart(2, "0")} / ${String(today.getDate()).padStart(2, "0")}`;
+
+    // ------------------------------
+    // 日付を文字列に変換
+    // ------------------------------
+
+    function formatDate(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+
+      return `${year}-${month}-${day}`;
+    }
+
+    // ------------------------------
+    // データの読み込み
+    // ------------------------------
+
+    function loadTodos() {
+      try {
+        const saved = localStorage.getItem("calendarTodos");
+
+        if (saved) {
+          const data = JSON.parse(saved);
+
+          if (data && typeof data === "object" && !Array.isArray(data)) {
+            return data;
+          }
+        }
+
+        // 古い形式のデータがあれば移行
+        const oldData = localStorage.getItem("myTodos");
+
+        if (oldData) {
+          const oldTodos = JSON.parse(oldData);
+
+          if (Array.isArray(oldTodos)) {
+            const migrated = {};
+
+            migrated[formatDate(today)] = oldTodos.map(todo => ({
+              id: todo.id || Date.now() + Math.random(),
+              text: String(todo.text || ""),
+              completed: Boolean(todo.completed),
+              deadline: todo.deadline || "",
+              important: Boolean(todo.important),
+              emoji: todo.emoji || ""
+            }));
+
+            return migrated;
+          }
+        }
+
+      } catch (error) {
+        console.warn("データを読み込めませんでした。", error);
+      }
+
+      return {};
+    }
+
+    let todosByDate = loadTodos();
+
+    // ------------------------------
+    // データの保存
+    // ------------------------------
+
+    function saveTodos() {
+      try {
+        localStorage.setItem(
+          "calendarTodos",
+          JSON.stringify(todosByDate)
+        );
+      } catch (error) {
+        alert("データを保存できませんでした。");
+      }
+    }
+
+    // ------------------------------
+    // 選択日のToDoを取得
+    // ------------------------------
+
+    function getSelectedTodos() {
+      return todosByDate[selectedDate] || [];
+    }
+
+    // ------------------------------
+    // カレンダー表示
+    // ------------------------------
+
+    function renderCalendar() {
+      calendarElement.replaceChildren();
+
+      monthLabel.textContent =
+        `${currentYear}.${String(currentMonth + 1).padStart(2, "0")}`;
+
+      const weekdays = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+
+      weekdays.forEach(day => {
+        const element = document.createElement("div");
+        element.className = "weekday";
+        element.textContent = day;
+        calendarElement.appendChild(element);
+      });
+
+      const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+      const lastDate = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement("div");
+        empty.className = "day empty";
+        calendarElement.appendChild(empty);
+      }
+
+      for (let day = 1; day <= lastDate; day++) {
+        const dateString = formatDate(
+          new Date(currentYear, currentMonth, day)
+        );
+
+        const dayElement = document.createElement("div");
+        dayElement.className = "day";
+        dayElement.textContent = day;
+
+        if (dateString === formatDate(today)) {
+          dayElement.classList.add("today");
+        }
+
+        if (dateString === selectedDate) {
+          dayElement.classList.add("selected");
+        }
+
+        const dayTodos = todosByDate[dateString] || [];
+
+        if (dayTodos.length > 0) {
+          const dot = document.createElement("span");
+          dot.className = "day-dot";
+          dayElement.appendChild(dot);
+        }
+
+        dayElement.addEventListener("click", () => {
+          selectedDate = dateString;
+          renderCalendar();
+          renderTodos();
+        });
+
+        calendarElement.appendChild(dayElement);
+      }
+    }
+
+    // ------------------------------
+    // 期限までのカウントダウン
+    // ------------------------------
+
+    function getCountdown(deadline) {
+      if (!deadline) {
+        return {
+          text: "期限未設定",
+          className: "no-deadline"
+        };
+      }
+
+      const todayDate = new Date();
+      todayDate.setHours(0, 0, 0, 0);
+
+      const deadlineDate = new Date(deadline + "T00:00:00");
+
+      if (Number.isNaN(deadlineDate.getTime())) {
+        return {
+          text: "期限未設定",
+          className: "no-deadline"
+        };
+      }
+
+      const difference =
+        deadlineDate.getTime() - todayDate.getTime();
+
+      const days = Math.round(
+        difference / (1000 * 60 * 60 * 24)
+      );
+
+      if (days < 0) {
+        return {
+          text: `期限切れ（${Math.abs(days)}日経過）`,
+          className: "overdue"
+        };
+      }
+
+      if (days === 0) {
+        return {
+          text: "今日が期限！",
+          className: "today"
+        };
+      }
+
+      return {
+        text: `期限まであと ${days} 日`,
+        className: ""
+      };
+    }
+
+    // ------------------------------
+    // ToDo一覧表示
+    // ------------------------------
+
+    function renderTodos() {
+      const todos = getSelectedTodos();
+
+      selectedDateLabel.textContent =
+        selectedDate.replaceAll("-", " / ");
+
+      todoList.replaceChildren();
+
+      const remaining = todos.filter(
+        todo => !todo.completed
+      ).length;
+
+      remainingCount.textContent =
+        `${remaining} / ${todos.length}`;
+
+      if (todos.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-message";
+        empty.textContent = "Nothing planned yet...";
+        todoList.appendChild(empty);
+        return;
+      }
+
+      todos.forEach(todo => {
+        const item = document.createElement("div");
+        item.className = "todo-item";
+
+        if (todo.important) {
+          item.classList.add("important");
+        }
+
+        if (todo.completed) {
+          item.classList.add("completed");
+        }
+
+        // 完了チェック
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "todo-check";
+        checkbox.checked = Boolean(todo.completed);
+        checkbox.setAttribute("aria-label", "完了");
+
+        checkbox.addEventListener("change", () => {
+          todo.completed = checkbox.checked;
+          saveTodos();
+          renderTodos();
+          renderCalendar();
+        });
+
+        // 内容
+        const content = document.createElement("div");
+        content.className = "todo-content";
+
+        const text = document.createElement("div");
+        text.className = "todo-text";
+        text.textContent = `${todo.emoji || ""} ${todo.text}`;
+
+        content.appendChild(text);
+
+        // 詳細情報
+        const meta = document.createElement("div");
+        meta.className = "todo-meta";
+
+        if (todo.important) {
+          const importantLabel = document.createElement("span");
+          importantLabel.className = "important-label";
+          importantLabel.textContent = "★ IMPORTANT";
+          meta.appendChild(importantLabel);
+        }
+
+        if (todo.deadline) {
+          const deadlineLabel = document.createElement("span");
+          deadlineLabel.textContent = `DEADLINE / ${todo.deadline}`;
+          meta.appendChild(deadlineLabel);
+        }
+
+        if (meta.childNodes.length > 0) {
+          content.appendChild(meta);
+        }
+
+        // 重要なToDoにはカウントダウン
+        if (todo.important && !todo.completed) {
+          const countdownData = getCountdown(todo.deadline);
+
+          const countdown = document.createElement("div");
+          countdown.className = "countdown";
+
+          if (countdownData.className) {
+            countdown.classList.add(countdownData.className);
+          }
+
+          countdown.textContent = `⏳ ${countdownData.text}`;
+          content.appendChild(countdown);
+        }
+
+        // 削除ボタン
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-button";
+        deleteButton.textContent = "DELETE";
+
+        deleteButton.addEventListener("click", () => {
+          const index = todosByDate[selectedDate].findIndex(
+            item => item.id === todo.id
+          );
+
+          if (index !== -1) {
+            todosByDate[selectedDate].splice(index, 1);
+          }
+
+          saveTodos();
+          renderTodos();
+          renderCalendar();
+        });
+
+        item.appendChild(checkbox);
+        item.appendChild(content);
+        item.appendChild(deleteButton);
+
+        todoList.appendChild(item);
+      });
+    }
+
+    // ------------------------------
+    // ToDo追加
+    // ------------------------------
+
+    function addTodo() {
+      const text = todoInput.value.trim();
+
+      if (text === "") {
+        return;
+      }
+
+      if (!todosByDate[selectedDate]) {
+        todosByDate[selectedDate] = [];
+      }
+
+      const newTodo = {
+        id: Date.now() + Math.random(),
+        text: text,
+        completed: false,
+        deadline: deadlineInput.value,
+        important: importantInput.checked,
+        emoji: emojiInput.value
+      };
+
+      todosByDate[selectedDate].push(newTodo);
+
+      saveTodos();
+
+      todoInput.value = "";
+      deadlineInput.value = "";
+      importantInput.checked = false;
+      emojiInput.value = "";
+
+      renderTodos();
+      renderCalendar();
+
+      todoInput.focus();
+    }
+
+    // ------------------------------
+    // 追加ボタン・Enterキー
+    // ------------------------------
+
+    document.getElementById("addButton")
+      .addEventListener("click", addTodo);
+
+    todoInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        addTodo();
+      }
+    });
+
+    // ------------------------------
+    // 月の移動
+    // ------------------------------
+
+    document.getElementById("prevMonth")
+      .addEventListener("click", () => {
+        currentMonth--;
+
+        if (currentMonth < 0) {
+          currentMonth = 11;
+          currentYear--;
+        }
+
+        renderCalendar();
+      });
+
+    document.getElementById("nextMonth")
+      .addEventListener("click", () => {
+        currentMonth++;
+
+        if (currentMonth > 11) {
+          currentMonth = 0;
+          currentYear++;
+        }
+
+        renderCalendar();
+      });
+
+    // ------------------------------
+    // 初期表示
+    // ------------------------------
+
+    renderCalendar();
+    renderTodos();
+
+  </script>
+</body>
+</html>
